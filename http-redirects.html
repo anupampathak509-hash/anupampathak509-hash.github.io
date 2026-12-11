@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP redirects reference — 301 vs 302 vs 307 vs 308, and what passes signals</title>
+<meta name="description" content="A reference for HTTP redirect status codes: which are permanent, which preserve the request method, how many hops a crawler follows, and the canonical Nginx, Apache and Cloudflare configurations.">
+<link rel="canonical" href="https://anupampathak509-hash.github.io/http-redirects.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="HTTP redirects reference">
+<meta property="og:description" content="301 vs 302 vs 307 vs 308, chain limits, and the canonical server configs.">
+<meta property="og:url" content="https://anupampathak509-hash.github.io/http-redirects.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="glyph">R</span> web-tooling-reference</a>
+    <nav class="navlinks">
+      <a href="/meta-tags.html">Meta tags</a>
+      <a href="/schema-markup.html">Structured data</a>
+      <a href="/llms-txt.html">llms.txt</a>
+      <a href="/http-redirects.html" aria-current="page">Redirects</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="shell">
+<main id="main">
+
+  <h1>HTTP redirects and status codes</h1>
+  <p class="standfirst">Two independent properties decide which redirect code you want: whether the move is permanent, and whether the HTTP method must survive the hop. Almost every redirect bug traces back to confusing those two questions, or to a chain nobody noticed had grown to six hops.</p>
+  <p class="updated">Last reviewed: December 2026</p>
+
+  <h2>The 3xx family</h2>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Code</th><th>Meaning</th><th>Permanent</th><th>Method preserved</th><th>Cacheable</th></tr></thead>
+    <tbody>
+      <tr><td><code>301</code></td><td>Moved Permanently</td><td class="yes">Yes</td><td class="no">No — POST becomes GET</td><td>Yes, aggressively</td></tr>
+      <tr><td><code>302</code></td><td>Found</td><td class="no">No</td><td class="no">No — POST becomes GET</td><td>Only if headers say so</td></tr>
+      <tr><td><code>303</code></td><td>See Other</td><td class="no">No</td><td class="no">Always becomes GET</td><td>No</td></tr>
+      <tr><td><code>307</code></td><td>Temporary Redirect</td><td class="no">No</td><td class="yes">Yes</td><td>No</td></tr>
+      <tr><td><code>308</code></td><td>Permanent Redirect</td><td class="yes">Yes</td><td class="yes">Yes</td><td>Yes</td></tr>
+      <tr><td><code>304</code></td><td>Not Modified</td><td>—</td><td>—</td><td>Cache validation, not a redirect</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>The clean mental model: <strong>301 and 308 are permanent; 302, 303 and 307 are temporary. 307 and 308 preserve the method; 301, 302 and 303 may rewrite POST to GET.</strong></p>
+
+  <p>The method-rewriting behaviour of 301 and 302 was never in the original specification — it was a browser deviation that became universal, and 307 and 308 were introduced to provide the behaviour the spec originally described. For ordinary page moves this is irrelevant, because the request is a GET either way. For API endpoints and form handlers it matters a great deal: a 301 on a POST endpoint silently converts it to a GET and drops the body.</p>
+
+  <div class="note">
+    <span class="label">Choosing in practice</span>
+    <p><strong>Page or site moved for good</strong> → <code>301</code>. Still the correct, best-understood default for content.</p>
+    <p><strong>API or form endpoint moved for good</strong> → <code>308</code>, so the method and body survive.</p>
+    <p><strong>Maintenance, A/B test, geo-routing, temporary offer page</strong> → <code>302</code> or <code>307</code>. Never <code>301</code> — permanent redirects get cached by browsers for a long time and are painful to undo.</p>
+    <p><strong>After a successful POST, to prevent resubmission</strong> → <code>303</code>.</p>
+  </div>
+
+  <h2>What passes to the target</h2>
+  <p>Google has stated for years that permanent and temporary redirects both pass ranking signals, and that there is no PageRank loss through a redirect. The real difference is interpretive: a 301 tells the engine which URL to index and consolidate on, while a 302 says to keep the original indexed because the move is expected to be undone.</p>
+
+  <p>Three consequences follow:</p>
+  <ul>
+    <li>A 302 left in place for months is eventually treated as permanent anyway, but you have spent that time with ambiguous signals.</li>
+    <li>Redirecting to an irrelevant page — the classic "all dead URLs to the homepage" migration — is treated as a soft 404. The signals do not transfer because the target does not satisfy the original intent.</li>
+    <li>A redirect and a conflicting <code>rel="canonical"</code> are contradictory instructions. The redirect wins, and the canonical is noise.</li>
+  </ul>
+
+  <h2>Chains and loops</h2>
+  <p>Googlebot follows up to about ten hops in a single crawl before giving up and trying again later. Browsers typically stop around twenty. Neither limit should ever be approached.</p>
+
+  <p>Chains accumulate invisibly. Each change is reasonable on its own, and three years later a single request looks like this:</p>
+
+<pre><code>http://example.com/old-page
+  → 301 → https://example.com/old-page
+  → 301 → https://www.example.com/old-page
+  → 301 → https://www.example.com/new-page
+  → 301 → https://www.example.com/new-page/</code></pre>
+
+  <p>Four hops where one would do, and on a slow mobile connection that is several hundred milliseconds of latency before the first byte of content. The fix is to flatten: point every origin URL directly at the final destination, and order your rules so protocol, host, and trailing-slash normalisation happen in one hop rather than three.</p>
+
+  <p>Chains are the hardest redirect problem to see from inside your own site, because your browser cache hides them. Tracing the full hop sequence for a URL with a <a href="https://clicktoolsuite.com/redirect-checker">redirect checker</a> is the fastest way to find them, and a <a href="https://clicktoolsuite.com/broken-link-checker">broken link check</a> across the site will surface the chains that terminate in a 404.</p>
+
+  <h2>Server configurations</h2>
+
+  <h3>Nginx</h3>
+<pre><code># canonical host + https in one hop
+server {
+    listen 80;
+    listen 443 ssl;
+    server_name example.com www.example.com;
+    return 301 https://example.com$request_uri;
+}
+
+# single page
+location = /old-page { return 301 /new-page; }
+
+# method-preserving, for an API
+location = /v1/submit { return 308 /v2/submit; }</code></pre>
+
+  <p>Prefer <code>return</code> over <code>rewrite</code> for plain redirects — it is faster and does not re-enter the location matching phase.</p>
+
+  <h3>Apache</h3>
+<pre><code>&lt;IfModule mod_rewrite.c&gt;
+  RewriteEngine On
+
+  # https + strip www in one hop
+  RewriteCond %{HTTPS} off [OR]
+  RewriteCond %{HTTP_HOST} ^www\. [NC]
+  RewriteRule ^(.*)$ https://example.com/$1 [R=301,L]
+
+  # single page
+  Redirect 301 /old-page /new-page
+&lt;/IfModule&gt;</code></pre>
+
+  <h3>Cloudflare</h3>
+  <p>Bulk Redirects for static one-to-one lists, Dynamic Redirects for pattern rules. Both run at the edge before the request reaches your origin, which makes them the cheapest place to handle large migration maps. Note that redirects configured at the edge do not appear in your origin server config — a frequent source of "where is this redirect coming from" confusion.</p>
+
+  <h3>Meta refresh and JavaScript</h3>
+<pre><code>&lt;!-- avoid --&gt;
+&lt;meta http-equiv="refresh" content="0; url=/new-page"&gt;</code></pre>
+
+  <p>Google can follow a zero-delay meta refresh and treats it roughly as a permanent redirect, but it is explicitly discouraged, it is slower, it breaks the back button, and any delay above zero is poor accessibility. A JavaScript redirect is worse again: it requires rendering before discovery. Use a server-side status code wherever you have the option.</p>
+
+  <h2>Migration checklist</h2>
+  <ol>
+    <li>Export every indexed URL before you change anything — from Search Console, your analytics, your sitemap, and your server logs. Logs catch the URLs the other three miss.</li>
+    <li>Map old to new one-to-one. Where there is no equivalent, map to the nearest relevant category page, never a blanket homepage redirect.</li>
+    <li>Use 301 for content, 308 for anything that accepts a POST.</li>
+    <li>Keep every redirect to a single hop.</li>
+    <li>Keep the rules in place for at least a year. Signal consolidation is not instant, and external links keep arriving at old URLs long after.</li>
+    <li>Submit updated sitemaps containing only final destination URLs.</li>
+    <li>Re-crawl and verify no chains, no loops, and no redirect terminating in a 404.</li>
+  </ol>
+
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-redirection-3xx">RFC 9110 §15.4 — Redirection 3xx</a></li>
+    <li><a href="https://developers.google.com/search/docs/crawling-indexing/301-redirects">Google: redirects and Google Search</a></li>
+    <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Redirections">MDN: HTTP redirections</a></li>
+  </ul>
+
+</main>
+
+<aside>
+  <div class="aside-block">
+    <h4>On this page</h4>
+    <ul>
+      <li><a href="#main">The 3xx family</a></li>
+      <li><a href="#main">What passes to the target</a></li>
+      <li><a href="#main">Chains and loops</a></li>
+      <li><a href="#main">Server configurations</a></li>
+      <li><a href="#main">Migration checklist</a></li>
+    </ul>
+  </div>
+  <div class="aside-block">
+    <h4>Other references</h4>
+    <ul>
+      <li><a href="/meta-tags.html">HTML meta tags</a></li>
+      <li><a href="/schema-markup.html">JSON-LD structured data</a></li>
+      <li><a href="/llms-txt.html">llms.txt</a></li>
+    </ul>
+  </div>
+  <div class="aside-block">
+    <h4>Trace a URL</h4>
+    <ul>
+      <li><a href="https://clicktoolsuite.com/redirect-checker">Redirect checker</a></li>
+      <li><a href="https://clicktoolsuite.com/broken-link-checker">Broken link checker</a></li>
+      <li><a href="https://clicktoolsuite.com/sitemap-robots-generator">Sitemap &amp; robots.txt generator</a></li>
+    </ul>
+  </div>
+</aside>
+</div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p>Web Tooling Reference — maintained by <a href="https://github.com/anupampathak509-hash">Anupam Pathak</a>.</p>
+      <p>Reference text MIT licensed. Reuse it freely with attribution.</p>
+    </div>
+    <div>
+      <p><a href="https://github.com/anupampathak509-hash/anupampathak509-hash.github.io">Source</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></p>
+      <p>Tools: <a href="https://clicktoolsuite.com/">Click Tool Suite</a></p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

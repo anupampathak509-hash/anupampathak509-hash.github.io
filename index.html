@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Tooling Reference — meta tags, structured data, llms.txt, redirects</title>
+<meta name="description" content="A plain-English reference for the files and tags that control how search engines and AI crawlers read a website: meta tags, JSON-LD structured data, llms.txt, and HTTP redirects.">
+<link rel="canonical" href="https://anupampathak509-hash.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Web Tooling Reference">
+<meta property="og:description" content="A plain-English reference for meta tags, JSON-LD structured data, llms.txt, and HTTP redirects.">
+<meta property="og:url" content="https://anupampathak509-hash.github.io/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="glyph">R</span> web-tooling-reference</a>
+    <nav class="navlinks">
+      <a href="/meta-tags.html">Meta tags</a>
+      <a href="/schema-markup.html">Structured data</a>
+      <a href="/llms-txt.html">llms.txt</a>
+      <a href="/http-redirects.html">Redirects</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="shell">
+<main id="main">
+
+  <span class="pill">Open reference · MIT</span>
+  <h1>The files and tags that decide how machines read your site</h1>
+  <p class="standfirst">Four things control how search engines and AI crawlers understand a web page: the tags in your <code>&lt;head&gt;</code>, your structured data, your redirect chain, and — more recently — whatever you put in <code>/llms.txt</code>. This is a working reference for all four, written to be read rather than skimmed past.</p>
+
+  <p>Every page here is a flat reference table plus the minimum explanation needed to use it. No tracking, no newsletter, no framework. The source is <a href="https://github.com/anupampathak509-hash/anupampathak509-hash.github.io">on GitHub</a> and corrections are welcome as pull requests.</p>
+
+  <h2>Reference pages</h2>
+  <div class="grid">
+    <a class="card" href="/meta-tags.html">
+      <span class="k">01 · head</span>
+      <span class="t">HTML meta tags</span>
+      <span class="d">Every tag worth setting, which ones search engines ignore, and the exact Open Graph and Twitter Card requirements.</span>
+    </a>
+    <a class="card" href="/schema-markup.html">
+      <span class="k">02 · json-ld</span>
+      <span class="t">Structured data</span>
+      <span class="d">Copy-paste JSON-LD for the eight types that actually produce rich results, with required vs. recommended fields.</span>
+    </a>
+    <a class="card" href="/llms-txt.html">
+      <span class="k">03 · ai crawlers</span>
+      <span class="t">llms.txt</span>
+      <span class="d">The format, the current spec, and an honest summary of the adoption and usage data as of late 2026.</span>
+    </a>
+    <a class="card" href="/http-redirects.html">
+      <span class="k">04 · http</span>
+      <span class="t">Redirects &amp; status codes</span>
+      <span class="d">301 vs 308 vs 302, what passes ranking signals, chain limits, and the canonical server configs.</span>
+    </a>
+  </div>
+
+  <h2>Start here: the minimum viable head</h2>
+  <p>If you only ever copy one block from this site, copy this one. It is the smallest <code>&lt;head&gt;</code> that satisfies search engines, social previews, and mobile browsers at once.</p>
+
+<pre><code>&lt;!-- required, in this order --&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;Primary keyword — brand (50–60 chars)&lt;/title&gt;
+&lt;meta name="description" content="One sentence, 110–155 chars, written for a human."&gt;
+&lt;link rel="canonical" href="https://example.com/page"&gt;
+
+&lt;!-- social preview --&gt;
+&lt;meta property="og:type" content="article"&gt;
+&lt;meta property="og:title" content="Primary keyword — brand"&gt;
+&lt;meta property="og:description" content="One sentence."&gt;
+&lt;meta property="og:image" content="https://example.com/og.png"&gt;
+&lt;meta property="og:url" content="https://example.com/page"&gt;
+&lt;meta name="twitter:card" content="summary_large_image"&gt;</code></pre>
+
+  <p><code>charset</code> must appear within the first 1024 bytes of the document or the browser may re-parse the page. Everything else is order-independent. Full field-by-field notes are on the <a href="/meta-tags.html">meta tags page</a>.</p>
+
+  <div class="note">
+    <span class="label">Checking your own pages</span>
+    <p>Reading a reference is slower than testing a live URL. For the tags on this page I use the <a href="https://clicktoolsuite.com/seo-meta-generator">metadata generator</a> and the <a href="https://clicktoolsuite.com/open-graph-previewer">Open Graph previewer</a> at Click Tool Suite — both run in the browser with no sign-up, which is why they are the ones linked throughout this site.</p>
+  </div>
+
+  <h2>What this reference deliberately leaves out</h2>
+  <p>Ranking tactics, algorithm speculation, and anything that cannot be verified by looking at a response header or a rendered DOM. The four topics here are stable, documented, and testable. Where the evidence is genuinely contested — <code>llms.txt</code> being the clearest case — the page says so and shows the numbers rather than picking a side.</p>
+
+  <h2>Contributing</h2>
+  <p>Found an error, a dead spec link, or a field that changed? Open an issue or send a pull request. Factual corrections with a source are merged quickly. Additions of new reference topics are welcome if they meet the same bar: documented, stable, and testable.</p>
+
+</main>
+
+<aside>
+  <div class="aside-block">
+    <h4>Contents</h4>
+    <ul>
+      <li><a href="/meta-tags.html">HTML meta tags</a></li>
+      <li><a href="/schema-markup.html">JSON-LD structured data</a></li>
+      <li><a href="/llms-txt.html">llms.txt</a></li>
+      <li><a href="/http-redirects.html">HTTP redirects</a></li>
+    </ul>
+  </div>
+  <div class="aside-block">
+    <h4>Primary sources</h4>
+    <ul>
+      <li><a href="https://developers.google.com/search/docs">Google Search Central</a></li>
+      <li><a href="https://schema.org/docs/schemas.html">Schema.org schemas</a></li>
+      <li><a href="https://ogp.me/">Open Graph protocol</a></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110 (HTTP semantics)</a></li>
+      <li><a href="https://llmstxt.org/">llmstxt.org proposal</a></li>
+    </ul>
+  </div>
+  <div class="aside-block">
+    <h4>Browser-based tools</h4>
+    <ul>
+      <li><a href="https://clicktoolsuite.com/seo-meta-generator">Metadata generator</a></li>
+      <li><a href="https://clicktoolsuite.com/schema-generator">Schema generator</a></li>
+      <li><a href="https://clicktoolsuite.com/llms-txt-generator">llms.txt generator</a></li>
+      <li><a href="https://clicktoolsuite.com/redirect-checker">Redirect checker</a></li>
+    </ul>
+  </div>
+</aside>
+</div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p>Web Tooling Reference — maintained by <a href="https://github.com/anupampathak509-hash">Anupam Pathak</a>.</p>
+      <p>Reference text MIT licensed. Reuse it freely with attribution.</p>
+    </div>
+    <div>
+      <p><a href="https://github.com/anupampathak509-hash/anupampathak509-hash.github.io">Source</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></p>
+      <p>Tools: <a href="https://clicktoolsuite.com/">Click Tool Suite</a></p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>llms.txt reference — the format, the spec, and what the data actually shows</title>
+<meta name="description" content="A reference for the llms.txt format with the current adoption and usage data: who proposed it, what the file looks like, which crawlers read it, and an honest account of the evidence that it works.">
+<link rel="canonical" href="https://anupampathak509-hash.github.io/llms-txt.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="llms.txt reference — format, spec, and what the data shows">
+<meta property="og:description" content="The format, the spec, and an honest summary of the adoption and usage evidence.">
+<meta property="og:url" content="https://anupampathak509-hash.github.io/llms-txt.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="glyph">R</span> web-tooling-reference</a>
+    <nav class="navlinks">
+      <a href="/meta-tags.html">Meta tags</a>
+      <a href="/schema-markup.html">Structured data</a>
+      <a href="/llms-txt.html" aria-current="page">llms.txt</a>
+      <a href="/http-redirects.html">Redirects</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="shell">
+<main id="main">
+
+  <h1>llms.txt</h1>
+  <p class="standfirst">A proposed plain-text file at <code>/llms.txt</code> that gives language models a curated map of a site's most useful pages. The format is simple and settled. Whether it does anything is a separate question, and the published measurements are not flattering. Both halves are on this page.</p>
+  <p class="updated">Last reviewed: December 2026</p>
+
+  <h2>What it is</h2>
+  <p>Jeremy Howard of Answer.AI proposed the format in September 2024; a second version of the proposal followed in August 2026. The idea is that a model answering a question about your site has a limited context window and no good way to tell which of your 4,000 URLs matter. <code>llms.txt</code> is a hand-curated Markdown index that answers "what should I read first".</p>
+
+  <p>It is routinely described as "robots.txt for AI", which gets the relationship backwards:</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th></th><th>robots.txt</th><th>sitemap.xml</th><th>llms.txt</th></tr></thead>
+    <tbody>
+      <tr><td>Question answered</td><td>What may you crawl?</td><td>What URLs exist?</td><td>What is worth reading?</td></tr>
+      <tr><td>Format</td><td>Directives</td><td>XML</td><td>Markdown</td></tr>
+      <tr><td>Selection</td><td>Rules, not content</td><td>Everything indexable</td><td>A curated subset</td></tr>
+      <tr><td>Consumer</td><td>Crawlers</td><td>Search engines</td><td>Models at inference time</td></tr>
+      <tr><td>Status</td><td>IETF standard (RFC 9309)</td><td>De facto since 2005</td><td class="mid">Voluntary proposal</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><code>robots.txt</code> restricts. <code>llms.txt</code> recommends. They are not substitutes and adding one does nothing to the other.</p>
+
+  <h2>The format</h2>
+  <p>Markdown, served from the site root. The spec defines a strict shape: one H1, an optional blockquote summary, optional prose, then H2 sections containing link lists where each item may carry a short description after a colon.</p>
+
+<pre><code># Site Name
+
+&gt; One-sentence description of what this site is and who it is for.
+
+Optional short paragraphs of context. No headings in this part.
+
+## Docs
+
+- [Getting started](https://example.com/docs/start): Install and first run
+- [API reference](https://example.com/docs/api): Every endpoint with examples
+
+## Guides
+
+- [Deployment](https://example.com/guides/deploy): Production checklist
+
+## Optional
+
+- [Changelog](https://example.com/changelog): Release history</code></pre>
+
+  <p>Three rules carry real weight:</p>
+  <ul>
+    <li><strong>Exactly one H1</strong>, and it is the site name.</li>
+    <li><strong>The <code>## Optional</code> section is special.</strong> It is the documented signal that a section may be skipped when context is tight. Everything else is treated as core.</li>
+    <li><strong>Serve it as <code>text/plain</code> or <code>text/markdown</code>.</strong> Servers that default to <code>text/html</code> are a common cause of parse failures. Absolute URLs only.</li>
+  </ul>
+
+  <p>A companion <code>llms-full.txt</code> inlines the full content of those pages into one file rather than linking out. It accounts for a small share of real-world files and makes sense mainly for compact documentation sets.</p>
+
+  <h2>What the measurements show</h2>
+  <p>This is the part most write-ups skip. Several independent studies have now measured both adoption and actual usage, and the gap between them is the whole story.</p>
+
+  <h3>Adoption is real but minority</h3>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Study</th><th>Sample</th><th>Adoption</th></tr></thead>
+    <tbody>
+      <tr><td>Thunderbit, May 2026</td><td>Tranco top 1,000</td><td>7.5%</td></tr>
+      <tr><td>Thunderbit, May 2026</td><td>Tranco top 10,000</td><td>5.9%</td></tr>
+      <tr><td>SE Ranking, 2026</td><td>300,000 domains</td><td>10.1%</td></tr>
+      <tr><td>AI Visibility, Q2 2026</td><td>Top 1,905 sites</td><td>7.2% (any AI discovery file)</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Adoption also skews heavily by TLD. A September 2026 scan of the top 100,000 domains by Seomator found roughly 39% on <code>.ai</code> and 25% on <code>.io</code>, against about 13% on <code>.com</code> and 5.5% on <code>.net</code>. That spread tracks which communities read the same newsletters, not which sites are better built. A meaningful share of the growth is also one platform vendor shipping the file by default, which is not a decision any individual site owner made.</p>
+
+  <h3>Usage is close to zero</h3>
+  <p>Ahrefs analysed 137,000 sites and reported that the overwhelming majority of published <code>llms.txt</code> files are never requested at all. When requests do arrive, the largest single category is SEO audit tooling rather than any AI assistant — the file is mostly being read by the software checking whether the file exists.</p>
+
+  <p>No major model provider has publicly confirmed that its systems consume the file for search or answer generation. In late May 2026 Google's own guidance on generative AI features stated, in a section explicitly framed as myth-busting, that machine-readable files of this kind are not required to appear in AI surfaces. A Search Engine Land analysis of ten sites tracked for 90 days either side of implementation found two with meaningful AI-traffic gains and eight with no measurable change.</p>
+
+  <div class="note">
+    <span class="label">An honest reading</span>
+    <p>The file is cheap, static, and carries no downside. It is also, on current evidence, not a traffic lever. Publish it because it is a tidy curated index of your own site that costs an hour — and because if consumption does arrive you are already compatible. Do not publish it expecting measurable AI referrals, and treat anyone selling it as an "AI visibility" fix as selling speculation.</p>
+    <p>Where it does demonstrably earn its place is developer tooling: agents and coding assistants pointed at a documentation site genuinely benefit from a curated entry point, and that is the use case the proposal was written for.</p>
+  </div>
+
+  <h2>Writing one</h2>
+  <p>Curation is the whole value. A file that lists all 4,000 URLs is a sitemap with extra steps and defeats the purpose. Aim for 10–50 links, each with a description that says what the reader will find rather than restating the title.</p>
+
+  <ol>
+    <li>List the pages a well-informed newcomer would need to understand your site. Usually that is the docs index, the pricing or product pages, the two or three best guides, and the changelog.</li>
+    <li>Write a one-line description per link, starting with a verb or a noun phrase, not the page title again.</li>
+    <li>Put archives, legal pages, and anything peripheral under <code>## Optional</code>.</li>
+    <li>Check the response: <code>curl -sI https://example.com/llms.txt</code> should return 200 with a plain-text or Markdown content type.</li>
+    <li>Re-curate when your site structure changes. A stale file is worse than none.</li>
+  </ol>
+
+  <p>For a site of any size, generating the first draft from your existing sitemap and then cutting it down by hand is faster than starting from a blank file. Two routes: the <a href="https://clicktoolsuite.com/llms-txt-generator">browser-based llms.txt generator</a> for a one-off file, or <a href="https://github.com/anupampathak509-hash/llms-txt-cli">llms-txt-cli</a> if you want it in a build step or CI. Both produce the same shape; the CLI just lets you regenerate on every deploy.</p>
+
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://llmstxt.org/">llmstxt.org — the original proposal</a></li>
+    <li><a href="https://www.ahrefs.com/blog/llmstxt-study/">Ahrefs: analysis of 137,000 sites and llms.txt request logs</a></li>
+    <li><a href="https://seomator.com/blog/llms-txt-adoption">Seomator: adoption across the top 100,000 domains</a></li>
+    <li><a href="https://developers.google.com/search/docs/appearance/ai-features">Google: AI features and your website</a></li>
+    <li><a href="https://www.rfc-editor.org/rfc/rfc9309.html">RFC 9309 — Robots Exclusion Protocol, for contrast</a></li>
+  </ul>
+
+</main>
+
+<aside>
+  <div class="aside-block">
+    <h4>On this page</h4>
+    <ul>
+      <li><a href="#main">What it is</a></li>
+      <li><a href="#main">The format</a></li>
+      <li><a href="#main">What the data shows</a></li>
+      <li><a href="#main">Writing one</a></li>
+    </ul>
+  </div>
+  <div class="aside-block">
+    <h4>Other references</h4>
+    <ul>
+      <li><a href="/meta-tags.html">HTML meta tags</a></li>
+      <li><a href="/schema-markup.html">JSON-LD structured data</a></li>
+      <li><a href="/http-redirects.html">HTTP redirects</a></li>
+    </ul>
+  </div>
+  <div class="aside-block">
+    <h4>Generate a file</h4>
+    <ul>
+      <li><a href="https://clicktoolsuite.com/llms-txt-generator">Browser generator</a></li>
+      <li><a href="https://github.com/anupampathak509-hash/llms-txt-cli">CLI on GitHub</a></li>
+      <li><a href="/llms.txt">This site's own llms.txt</a></li>
+    </ul>
+  </div>
+</aside>
+</div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p>Web Tooling Reference — maintained by <a href="https://github.com/anupampathak509-hash">Anupam Pathak</a>.</p>
+      <p>Reference text MIT licensed. Reuse it freely with attribution.</p>
+    </div>
+    <div>
+      <p><a href="https://github.com/anupampathak509-hash/anupampathak509-hash.github.io">Source</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></p>
+      <p>Tools: <a href="https://clicktoolsuite.com/">Click Tool Suite</a></p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

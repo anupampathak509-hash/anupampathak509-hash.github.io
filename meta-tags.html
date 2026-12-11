@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML meta tags reference — every tag worth setting in 2026</title>
+<meta name="description" content="A complete reference table of HTML meta tags, Open Graph properties and Twitter Card tags, including which ones search engines ignore and the exact character limits that get truncated.">
+<link rel="canonical" href="https://anupampathak509-hash.github.io/meta-tags.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="HTML meta tags reference">
+<meta property="og:description" content="Every meta tag worth setting, which ones search engines ignore, and the exact limits that get truncated.">
+<meta property="og:url" content="https://anupampathak509-hash.github.io/meta-tags.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="glyph">R</span> web-tooling-reference</a>
+    <nav class="navlinks">
+      <a href="/meta-tags.html" aria-current="page">Meta tags</a>
+      <a href="/schema-markup.html">Structured data</a>
+      <a href="/llms-txt.html">llms.txt</a>
+      <a href="/http-redirects.html">Redirects</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="shell">
+<main id="main">
+
+  <h1>HTML meta tags</h1>
+  <p class="standfirst">There are roughly 300 documented <code>&lt;meta&gt;</code> names. About fourteen of them change anything you care about. This page lists those, plus the Open Graph and Twitter Card properties, and marks clearly which tags are ignored by every major search engine despite still appearing in tutorials.</p>
+  <p class="updated">Last reviewed: December 2026</p>
+
+  <h2>Core tags</h2>
+  <p>These affect indexing, display, or rendering. Set all of them on every page.</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Tag</th><th>Purpose</th><th>Practical limit</th></tr></thead>
+    <tbody>
+      <tr><td><code>&lt;title&gt;</code></td><td>Primary ranking and click-through signal. Not technically a meta tag, but the most important thing in the head.</td><td>50–60 chars before truncation; Google rewrites ~60% of titles regardless</td></tr>
+      <tr><td><code>meta name="description"</code></td><td>No direct ranking effect. Controls the snippet when Google chooses to use it (~70% of the time).</td><td>110–155 chars desktop, ~120 mobile</td></tr>
+      <tr><td><code>meta charset</code></td><td>Character encoding. Must be in the first 1024 bytes.</td><td>Always <code>utf-8</code></td></tr>
+      <tr><td><code>meta name="viewport"</code></td><td>Mobile layout. Its absence fails mobile usability outright.</td><td><code>width=device-width, initial-scale=1</code></td></tr>
+      <tr><td><code>link rel="canonical"</code></td><td>Declares the preferred URL for duplicate or parameterised pages. A hint, not a directive.</td><td>Absolute URL, self-referencing by default</td></tr>
+      <tr><td><code>meta name="robots"</code></td><td>Per-page indexing control. See the directive table below.</td><td>Omit entirely to mean <code>index, follow</code></td></tr>
+      <tr><td><code>link rel="alternate" hreflang</code></td><td>Language and region targeting. Must be reciprocal across all variants or it is ignored.</td><td>Include a self-reference and an <code>x-default</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Robots directives</h3>
+  <p>Comma-separated inside one <code>content</code> attribute. The restrictive value always wins when directives conflict.</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Directive</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td><code>noindex</code></td><td>Drop the page from the index. The page must stay crawlable for this to be seen — blocking it in <code>robots.txt</code> instead means the directive is never read.</td></tr>
+      <tr><td><code>nofollow</code></td><td>Do not follow any link on the page.</td></tr>
+      <tr><td><code>noarchive</code></td><td>Suppress the cached copy.</td></tr>
+      <tr><td><code>nosnippet</code></td><td>No text snippet and no video preview.</td></tr>
+      <tr><td><code>max-snippet:[n]</code></td><td>Cap the snippet at n characters. <code>0</code> means none, <code>-1</code> means no limit.</td></tr>
+      <tr><td><code>max-image-preview:[setting]</code></td><td><code>none</code>, <code>standard</code>, or <code>large</code>. Required at <code>large</code> for image-heavy rich results.</td></tr>
+      <tr><td><code>noimageindex</code></td><td>Exclude images on this page from Google Images.</td></tr>
+      <tr><td><code>unavailable_after:[date]</code></td><td>De-index after an RFC 822 / ISO 8601 date. Useful for event and offer pages.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note">
+    <span class="label">The most common mistake on this page</span>
+    <p>Putting <code>noindex</code> on a page <em>and</em> disallowing it in <code>robots.txt</code>. The crawler never fetches the page, never sees the directive, and the URL can still appear in results as a bare link. Pick one: <code>robots.txt</code> to save crawl budget, or <code>noindex</code> to remove from the index. Never both.</p>
+  </div>
+
+  <h2>Open Graph</h2>
+  <p>Open Graph drives the preview card on Facebook, LinkedIn, WhatsApp, Slack, Discord, iMessage, and most other platforms that unfurl links. It uses <code>property</code>, not <code>name</code> — a mismatch that silently breaks the card.</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Property</th><th>Required</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>og:title</code></td><td class="yes">Yes</td><td>Falls back to <code>&lt;title&gt;</code>. Keep under 60 chars.</td></tr>
+      <tr><td><code>og:type</code></td><td class="yes">Yes</td><td><code>website</code>, <code>article</code>, <code>product</code>, <code>profile</code>, <code>video.movie</code>, and others.</td></tr>
+      <tr><td><code>og:image</code></td><td class="yes">Yes</td><td>Absolute URL only. 1200×630 px, under 5 MB, JPG or PNG. Relative paths fail everywhere.</td></tr>
+      <tr><td><code>og:url</code></td><td class="yes">Yes</td><td>The canonical absolute URL. Shares accumulate against this value.</td></tr>
+      <tr><td><code>og:description</code></td><td class="mid">Recommended</td><td>Around 110 chars before truncation in most clients.</td></tr>
+      <tr><td><code>og:image:alt</code></td><td class="mid">Recommended</td><td>Accessibility. Under 420 chars.</td></tr>
+      <tr><td><code>og:site_name</code></td><td class="mid">Recommended</td><td>Plain brand name.</td></tr>
+      <tr><td><code>og:locale</code></td><td>Optional</td><td><code>en_US</code> format. Add <code>og:locale:alternate</code> per translation.</td></tr>
+      <tr><td><code>article:published_time</code></td><td>Optional</td><td>ISO 8601. Only meaningful when <code>og:type</code> is <code>article</code>.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Scrapers cache aggressively. After changing an image you usually need to force a re-scrape through the platform's own debugger, or the stale card persists for days. Previewing the final card before you publish is faster than re-scraping afterwards — the <a href="https://clicktoolsuite.com/open-graph-previewer">Open Graph previewer</a> renders the Facebook, LinkedIn, X and Slack variants from a live URL in one pass.</p>
+
+  <h2>Twitter Cards</h2>
+  <p>X falls back to Open Graph for anything not explicitly set, so only two tags are genuinely needed. These use <code>name</code>, not <code>property</code>.</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Tag</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>twitter:card</code></td><td><code>summary</code> (small square thumb), <code>summary_large_image</code> (wide hero), <code>player</code>, or <code>app</code>.</td></tr>
+      <tr><td><code>twitter:site</code></td><td>Publisher <code>@handle</code>. Attribution only.</td></tr>
+      <tr><td><code>twitter:creator</code></td><td>Author <code>@handle</code>.</td></tr>
+      <tr><td><code>twitter:image</code></td><td>Only needed if it differs from <code>og:image</code>. 2:1 ratio for large cards.</td></tr>
+      <tr><td><code>twitter:title</code> / <code>twitter:description</code></td><td>Override the OG values. Usually unnecessary.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Tags that do nothing</h2>
+  <p>Each of these still shows up in tutorials and in generated boilerplate. None of them influences ranking on Google, Bing, or any major engine.</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Tag</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td><code>meta name="keywords"</code></td><td class="no">Ignored since 2009. Abandoned after a decade of stuffing. Harmless but pointless.</td></tr>
+      <tr><td><code>meta name="author"</code></td><td class="no">No search effect. Use <code>Article.author</code> in JSON-LD instead.</td></tr>
+      <tr><td><code>meta name="revisit-after"</code></td><td class="no">Never supported by any crawler. Crawl rate is determined by observed change frequency.</td></tr>
+      <tr><td><code>meta name="rating"</code></td><td class="no">Not used for Safe Search. Google reads page content and <code>robots.txt</code>.</td></tr>
+      <tr><td><code>meta name="distribution"</code></td><td class="no">Legacy. Meaningless.</td></tr>
+      <tr><td><code>meta name="generator"</code></td><td class="mid">No SEO effect. Fingerprints your CMS version for scanners — consider removing.</td></tr>
+      <tr><td><code>meta name="googlebot"</code></td><td class="mid">Valid, but only needed to give Googlebot different rules from other crawlers. Otherwise use <code>robots</code>.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Icons and manifest</h2>
+  <p>Favicon handling is the one area where the modern minimum really is smaller than the old 20-tag boilerplate.</p>
+
+<pre><code>&lt;link rel="icon" href="/favicon.ico" sizes="32x32"&gt;
+&lt;link rel="icon" href="/icon.svg" type="image/svg+xml"&gt;
+&lt;link rel="apple-touch-icon" href="/apple-touch-icon.png"&gt;
+&lt;link rel="manifest" href="/manifest.webmanifest"&gt;</code></pre>
+
+  <p>Four tags cover every current browser and platform. The SVG scales to any density, the <code>.ico</code> serves legacy and the browser tab, the Apple icon is 180×180 px, and the manifest handles Android and installable PWAs. Generating the whole set from one source image is a two-minute job with a <a href="https://clicktoolsuite.com/favicon-generator">favicon generator</a>.</p>
+
+  <h2>Verification tags</h2>
+  <p>Platform ownership proofs. Each is a single tag given to you by the service, and each has a DNS-record alternative that keeps your HTML clean.</p>
+
+<pre><code>&lt;meta name="google-site-verification" content="..."&gt;
+&lt;meta name="msvalidate.01" content="..."&gt;
+&lt;meta name="yandex-verification" content="..."&gt;</code></pre>
+
+  <p>Prefer the DNS TXT method where offered. HTML verification tags break whenever a template is rebuilt, and silently de-verify the property.</p>
+
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://developers.google.com/search/docs/crawling-indexing/special-tags">Google: meta tags and attributes Google supports</a></li>
+    <li><a href="https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag">Google: robots meta tag specifications</a></li>
+    <li><a href="https://ogp.me/">The Open Graph protocol</a></li>
+    <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/meta">MDN: the meta element</a></li>
+  </ul>
+
+</main>
+
+<aside>
+  <div class="aside-block">
+    <h4>On this page</h4>
+    <ul>
+      <li><a href="#main">Core tags</a></li>
+      <li><a href="#main">Robots directives</a></li>
+      <li><a href="#main">Open Graph</a></li>
+      <li><a href="#main">Twitter Cards</a></li>
+      <li><a href="#main">Tags that do nothing</a></li>
+      <li><a href="#main">Icons and manifest</a></li>
+    </ul>
+  </div>
+  <div class="aside-block">
+    <h4>Other references</h4>
+    <ul>
+      <li><a href="/schema-markup.html">JSON-LD structured data</a></li>
+      <li><a href="/llms-txt.html">llms.txt</a></li>
+      <li><a href="/http-redirects.html">HTTP redirects</a></li>
+    </ul>
+  </div>
+  <div class="aside-block">
+    <h4>Test a live URL</h4>
+    <ul>
+      <li><a href="https://clicktoolsuite.com/seo-meta-generator">Metadata generator</a></li>
+      <li><a href="https://clicktoolsuite.com/open-graph-previewer">Open Graph previewer</a></li>
+      <li><a href="https://clicktoolsuite.com/favicon-generator">Favicon generator</a></li>
+    </ul>
+  </div>
+</aside>
+</div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p>Web Tooling Reference — maintained by <a href="https://github.com/anupampathak509-hash">Anupam Pathak</a>.</p>
+      <p>Reference text MIT licensed. Reuse it freely with attribution.</p>
+    </div>
+    <div>
+      <p><a href="https://github.com/anupampathak509-hash/anupampathak509-hash.github.io">Source</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></p>
+      <p>Tools: <a href="https://clicktoolsuite.com/">Click Tool Suite</a></p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

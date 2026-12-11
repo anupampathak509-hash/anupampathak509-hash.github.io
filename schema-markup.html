@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON-LD structured data reference — the 8 types that produce rich results</title>
+<meta name="description" content="Copy-paste JSON-LD for the schema.org types that actually generate rich results in Google, with required versus recommended fields and the validation rules that cause silent failures.">
+<link rel="canonical" href="https://anupampathak509-hash.github.io/schema-markup.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="JSON-LD structured data reference">
+<meta property="og:description" content="Copy-paste JSON-LD for the schema.org types that actually generate rich results.">
+<meta property="og:url" content="https://anupampathak509-hash.github.io/schema-markup.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="glyph">R</span> web-tooling-reference</a>
+    <nav class="navlinks">
+      <a href="/meta-tags.html">Meta tags</a>
+      <a href="/schema-markup.html" aria-current="page">Structured data</a>
+      <a href="/llms-txt.html">llms.txt</a>
+      <a href="/http-redirects.html">Redirects</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="shell">
+<main id="main">
+
+  <h1>JSON-LD structured data</h1>
+  <p class="standfirst">Schema.org defines over 800 types. Google produces a visible rich result for about thirty of them, and in practice eight cover almost every site. This page gives the minimum valid markup for those eight, and explains the three failure modes that cause correct-looking JSON-LD to produce nothing at all.</p>
+  <p class="updated">Last reviewed: December 2026</p>
+
+  <h2>Format rules</h2>
+  <p>JSON-LD is Google's documented preference over Microdata and RDFa. Four rules matter:</p>
+  <ul>
+    <li>Wrap it in <code>&lt;script type="application/ld+json"&gt;</code>. Placement in <code>&lt;head&gt;</code> or <code>&lt;body&gt;</code> both work.</li>
+    <li>Every block needs <code>"@context": "https://schema.org"</code> and a <code>"@type"</code>.</li>
+    <li>Multiple types on one page go in a <code>@graph</code> array, or in separate script blocks. Both are valid; <code>@graph</code> lets you cross-reference with <code>@id</code>.</li>
+    <li>Markup must describe content a user can actually see on the page. Describing hidden or absent content is a manual-action risk, not a clever shortcut.</li>
+  </ul>
+
+  <div class="note">
+    <span class="label">The three silent failures</span>
+    <p><strong>1. Relative URLs.</strong> Every <code>url</code>, <code>image</code>, and <code>@id</code> value must be absolute. Relative paths validate but produce nothing.</p>
+    <p><strong>2. Dates that are not ISO 8601.</strong> <code>"2026-03-14"</code> works. <code>"March 14, 2026"</code> fails silently.</p>
+    <p><strong>3. Injecting JSON-LD after page load.</strong> Google renders JavaScript, so client-side injection usually works — but it delays discovery by a crawl cycle and breaks for every non-rendering consumer. Server-render it.</p>
+  </div>
+
+  <h2>Organization</h2>
+  <p>Site-wide identity. Put this once on the homepage. It is the basis of a knowledge panel and the only place <code>sameAs</code> links are read as entity signals.</p>
+
+<pre><code>{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://example.com/#organization",
+  "name": "Example",
+  "url": "https://example.com",
+  "logo": {
+    "@type": "ImageObject",
+    "url": "https://example.com/logo.png",
+    "width": 512,
+    "height": 512
+  },
+  "sameAs": [
+    "https://github.com/example",
+    "https://www.linkedin.com/company/example"
+  ]
+}</code></pre>
+
+  <p>The logo should be square or close to it, at least 112×112 px, and on a transparent or white background. <code>sameAs</code> should only list profiles you actually control.</p>
+
+  <h2>WebSite with search action</h2>
+  <p>Enables the sitelinks search box. The <code>target</code> must be your real search URL pattern.</p>
+
+<pre><code>{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "url": "https://example.com",
+  "name": "Example",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://example.com/search?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}</code></pre>
+
+  <h2>Article</h2>
+  <p>For news, blog posts, and editorial pages. <code>NewsArticle</code> and <code>BlogPosting</code> are subtypes with identical required fields.</p>
+
+<pre><code>{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Under 110 characters or it is truncated",
+  "image": ["https://example.com/16x9.jpg"],
+  "datePublished": "2026-03-14T08:00:00+05:30",
+  "dateModified": "2026-04-02T10:30:00+05:30",
+  "author": {
+    "@type": "Person",
+    "name": "Author Name",
+    "url": "https://example.com/author/name"
+  },
+  "publisher": { "@id": "https://example.com/#organization" }
+}</code></pre>
+
+  <p><code>headline</code> over 110 characters is dropped. Supply images in 16:9, 4:3, and 1:1 where you can — Google picks per surface. <code>dateModified</code> must reflect a real content change; bumping it on every deploy is a well-known and ineffective trick.</p>
+
+  <h2>BreadcrumbList</h2>
+  <p>Replaces the URL in search results with a readable hierarchy. Consistently one of the highest-value, lowest-effort types.</p>
+
+<pre><code>{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home",
+      "item": "https://example.com" },
+    { "@type": "ListItem", "position": 2, "name": "Guides",
+      "item": "https://example.com/guides" },
+    { "@type": "ListItem", "position": 3, "name": "This page" }
+  ]
+}</code></pre>
+
+  <p>The final item omits <code>item</code> — it is the current page. Positions must start at 1 and increment without gaps.</p>
+
+  <h2>FAQPage</h2>
+  <p>Rich-result eligibility for FAQ markup is now limited to recognised authoritative government and health sites, so most sites will see no visual change. It is still worth adding: the question–answer pairing is clean machine-readable structure that non-Google consumers, including AI assistants, parse readily.</p>
+
+<pre><code>{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [{
+    "@type": "Question",
+    "name": "What is the question?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The answer, which may contain basic HTML."
+    }
+  }]
+}</code></pre>
+
+  <h2>Product with offers</h2>
+  <p>Required for commerce rich results. Omitting <code>priceValidUntil</code> on a non-subscription offer is the single most common warning in Search Console.</p>
+
+<pre><code>{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "Product name",
+  "image": ["https://example.com/product.jpg"],
+  "description": "What it is.",
+  "sku": "SKU-001",
+  "brand": { "@type": "Brand", "name": "Example" },
+  "offers": {
+    "@type": "Offer",
+    "url": "https://example.com/product",
+    "price": "499.00",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock",
+    "priceValidUntil": "2027-03-31"
+  },
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.6",
+    "reviewCount": "128"
+  }
+}</code></pre>
+
+  <p><code>price</code> is a string with no currency symbol and no thousands separator. <code>aggregateRating</code> must come from reviews genuinely displayed on that page; self-serving aggregate ratings for your own business are a policy violation.</p>
+
+  <h2>HowTo and SoftwareApplication</h2>
+  <p>Two narrower types worth knowing. <code>HowTo</code> lost its dedicated rich result but remains useful structure for procedural content. <code>SoftwareApplication</code> is the right type for tools, apps, and utilities.</p>
+
+<pre><code>{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Tool name",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "url": "https://example.com/tool",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}</code></pre>
+
+  <h2>Validation</h2>
+  <p>Two validators, two different jobs. The <a href="https://validator.schema.org/">Schema Markup Validator</a> checks syntax and vocabulary against schema.org itself. The <a href="https://search.google.com/test/rich-results">Rich Results Test</a> tells you whether Google will actually render a rich result, which is the stricter and more useful question. Markup can be perfectly valid and still be ineligible.</p>
+
+  <p>Hand-writing these blocks is where the ISO-date and relative-URL mistakes creep in. If you would rather fill in fields than mind the syntax, the <a href="https://clicktoolsuite.com/schema-generator">schema markup generator</a> outputs valid JSON-LD for these types directly, and a broader <a href="https://clicktoolsuite.com/site-audit">site audit</a> will flag pages where the markup is missing or malformed across a whole domain.</p>
+
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://developers.google.com/search/docs/appearance/structured-data/search-gallery">Google: structured data search gallery</a></li>
+    <li><a href="https://developers.google.com/search/docs/appearance/structured-data/sd-policies">Google: structured data general guidelines</a></li>
+    <li><a href="https://schema.org/docs/schemas.html">Schema.org: organisation of schemas</a></li>
+    <li><a href="https://www.w3.org/TR/json-ld11/">W3C: JSON-LD 1.1</a></li>
+  </ul>
+
+</main>
+
+<aside>
+  <div class="aside-block">
+    <h4>Types covered</h4>
+    <ul>
+      <li><a href="#main">Organization</a></li>
+      <li><a href="#main">WebSite</a></li>
+      <li><a href="#main">Article</a></li>
+      <li><a href="#main">BreadcrumbList</a></li>
+      <li><a href="#main">FAQPage</a></li>
+      <li><a href="#main">Product</a></li>
+      <li><a href="#main">SoftwareApplication</a></li>
+    </ul>
+  </div>
+  <div class="aside-block">
+    <h4>Other references</h4>
+    <ul>
+      <li><a href="/meta-tags.html">HTML meta tags</a></li>
+      <li><a href="/llms-txt.html">llms.txt</a></li>
+      <li><a href="/http-redirects.html">HTTP redirects</a></li>
+    </ul>
+  </div>
+  <div class="aside-block">
+    <h4>Generate and audit</h4>
+    <ul>
+      <li><a href="https://clicktoolsuite.com/schema-generator">Schema generator</a></li>
+      <li><a href="https://clicktoolsuite.com/site-audit">Site audit</a></li>
+    </ul>
+  </div>
+</aside>
+</div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p>Web Tooling Reference — maintained by <a href="https://github.com/anupampathak509-hash">Anupam Pathak</a>.</p>
+      <p>Reference text MIT licensed. Reuse it freely with attribution.</p>
+    </div>
+    <div>
+      <p><a href="https://github.com/anupampathak509-hash/anupampathak509-hash.github.io">Source</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></p>
+      <p>Tools: <a href="https://clicktoolsuite.com/">Click Tool Suite</a></p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
