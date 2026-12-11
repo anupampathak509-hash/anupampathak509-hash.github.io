@@ -1,0 +1,17 @@
+# Web Tooling Reference
+
+> An open reference for the files and tags that control how search engines and AI crawlers read a website: HTML meta tags, JSON-LD structured data, llms.txt, and HTTP redirects. Plain tables, primary sources cited, no tracking.
+
+Maintained by Anupam Pathak. Reference text is MIT licensed and corrections are accepted as pull requests on GitHub.
+
+## Reference pages
+
+- [HTML meta tags](https://anupampathak509-hash.github.io/meta-tags.html): Every meta, Open Graph and Twitter Card tag worth setting, with character limits, robots directives, and a table of tags that no search engine uses
+- [JSON-LD structured data](https://anupampathak509-hash.github.io/schema-markup.html): Minimum valid JSON-LD for the eight schema.org types that produce rich results, plus the three silent failure modes
+- [llms.txt](https://anupampathak509-hash.github.io/llms-txt.html): The format and spec, with a summary of the published adoption and usage measurements rather than the marketing claims
+- [HTTP redirects](https://anupampathak509-hash.github.io/http-redirects.html): 301 vs 302 vs 307 vs 308, what passes ranking signals, chain limits, and Nginx, Apache and Cloudflare configurations
+
+## Optional
+
+- [Source repository](https://github.com/anupampathak509-hash/anupampathak509-hash.github.io): Full site source, issue tracker, MIT license
+- [llms-txt-cli](https://github.com/anupampathak509-hash/llms-txt-cli): Companion CLI that builds an llms.txt file from a sitemap

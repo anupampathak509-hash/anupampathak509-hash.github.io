@@ -1,0 +1,5 @@
+# https://anupampathak509-hash.github.io/
+User-agent: *
+Allow: /
+
+Sitemap: https://anupampathak509-hash.github.io/sitemap.xml
